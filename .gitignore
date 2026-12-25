@@ -1,0 +1,19 @@
+# Installed libraries
+node_modules/
+.venv/
+__pycache__/
+
+# Downloaded data
+ems/
+check_*/
+check_*.zip
+
+# Files that the scripts make in the main folder
+/flood_map*.html
+/results_by_date*.json
+*.tif
+
+# Never publish logins or keys
+credentials
+*private-key*.json
+.env

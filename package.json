@@ -1,0 +1,12 @@
+{
+  "name": "sindh-flood-2022-sentinel1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Map of the August 2022 flood in Sindh, Pakistan, from Sentinel-1 radar, checked against Copernicus EMS",
+  "dependencies": {
+    "@google/earthengine": "^1.7.57"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
