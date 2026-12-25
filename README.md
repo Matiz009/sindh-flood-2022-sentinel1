@@ -4,9 +4,9 @@ A map of the August 2022 flood in Sindh, Pakistan, made with Sentinel-1 radar an
 
 **Main result:** about **12,703 km² of flooding** in the study area between 25 August and 6 September 2022. Compared with Copernicus in three areas, the map has **95% precision but only 59% recall**. Where it shows flood, it is usually right, but it misses a large part of the flood. The total is probably too low.
 
-![The flood map compared with Copernicus EMS in Larkana, Shikarpur and Jacobabad](images/ems_check_map.png)
+<img src="images/flood_map.png" width="520" alt="Map of the study area. A large connected flood area runs along the western hills down to Manchar Lake, with more flooding in the north and along the Indus.">
 
-*Blue: flood in both maps. Orange: flood that this map missed.*
+*Flood map, 25 August to 6 September 2022 (strict rule). Red: flood. Light blue: normal summer water. Dark blue: permanent water. Grey: radar image.*
 
 ## Results
 
@@ -32,6 +32,10 @@ The check uses the [EMSR629](https://mapping.emergency.copernicus.eu/activations
 | Jacobabad | Strict | 88% | 67% | 0.61 | 0.55 |
 | **All three** | **Strict** | **95%** | **59%** | **0.57** | **0.61** |
 | All three | Less strict | 88% | 69% | 0.63 | 0.61 |
+
+![The flood map compared with Copernicus EMS in Larkana, Shikarpur and Jacobabad](images/ems_check_map.png)
+
+*Blue: flood in both maps. Orange: flood that this map missed.*
 
 - **Precision:** how much of the mapped flood Copernicus confirms.
 - **Recall:** how much of the Copernicus flood this map finds.
