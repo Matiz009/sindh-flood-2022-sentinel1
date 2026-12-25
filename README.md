@@ -2,6 +2,8 @@
 
 A map of the August 2022 flood in Sindh, Pakistan, made with Sentinel-1 radar and Google Earth Engine, and checked against Copernicus EMS.
 
+**Website:** https://sindh-flood-2022-sentinel1.vercel.app
+
 **Main result:** about **12,703 km² of flooding** in the study area between 25 August and 6 September 2022. Compared with Copernicus in three areas, the map has **95% precision but only 59% recall**. Where it shows flood, it is usually right, but it misses a large part of the flood. The total is probably too low.
 
 <img src="images/flood_map.png" width="520" alt="Map of the study area. A large connected flood area runs along the western hills down to Manchar Lake, with more flooding in the north and along the Indus.">
