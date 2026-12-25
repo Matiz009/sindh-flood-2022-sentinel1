@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sindh flood map, August 2022</title>
+<meta name="description" content="A map of the August 2022 flood in Sindh, Pakistan, made from Sentinel-1 radar and checked against Copernicus EMS.">
+<meta property="og:title" content="Sindh flood map, August 2022">
+<meta property="og:description" content="12,703 km² of flooding mapped from radar, and an honest check of what the map misses.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23c9161d'/><path d='M4 13q6-5 12 0t12 0M4 21q6-5 12 0t12 0' stroke='white' stroke-width='3' fill='none'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<style>
+:root {
+  --radar: #dfe2e3;      /* page: pale radar grey */
+  --sheet: #f4f5f5;
+  --ink: #22313a;
+  --quiet: #50616b;
+  --line: #b9c1c5;
+  --flood: #c9161d;
+  --water: #08519c;
+  --missed: #b85a00;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--radar); color: var(--ink);
+  font: 400 1.0625rem/1.6 Archivo, "Helvetica Neue", Arial, sans-serif;
+}
+a { color: var(--water); text-underline-offset: .2em; }
+a:focus-visible, input:focus-visible { outline: 3px solid var(--water); outline-offset: 3px; }
+h1, h2 { font-stretch: 118%; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 5.2vw, 4.1rem); font-weight: 700; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 650; }
+p { margin: 0; max-width: 62ch; }
+.wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+
+/* Opening: the finding beside the map */
+.opening { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(2rem, 5vw, 4rem); align-items: center; }
+.opening .words { display: grid; gap: 1.4rem; }
+.opening .lead { font-size: 1.2rem; }
+.links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; }
+.button { background: var(--ink); color: #fff; padding: .7rem 1.2rem; border-radius: 3px; text-decoration: none; font-weight: 600; }
+.button:hover { background: var(--water); }
+
+/* Comparison slider */
+.compare { margin: 0; --split: 100%; }
+.maps { position: relative; aspect-ratio: 676 / 907; background: #999; overflow: hidden; touch-action: pan-y; }
+.maps img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.maps .top { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.maps::after { content: ""; position: absolute; inset-block: 0; left: calc(var(--split) - 1px); width: 2px; background: #fff; box-shadow: 0 0 0 1px var(--ink); }
+.place { position: absolute; z-index: 1; font-size: .8rem; font-weight: 600; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 5px #000; transform: translate(.55em, -50%); white-space: nowrap; }
+.place::before { content: ""; position: absolute; left: -.55em; top: 50%; width: 7px; height: 7px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; border: 1.5px solid #000; }
+.rules { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; }
+.rules div:last-child { text-align: right; }
+.rules b { display: block; font-size: 1.35rem; line-height: 1.2; font-stretch: 110%; }
+.rules span { color: var(--quiet); font-size: .95rem; }
+.compare input { width: 100%; margin: .7rem 0 0; accent-color: var(--flood); height: 1.75rem; cursor: ew-resize; }
+.compare figcaption { font-size: .92rem; color: var(--quiet); margin-top: .5rem; }
+.swatch { display: inline-block; width: .8em; height: .8em; margin: 0 .3em 0 .1em; vertical-align: -.05em; }
+
+section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.sheet { background: var(--sheet); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+
+/* What the map finds and misses */
+.bars { display: grid; gap: 1.1rem; margin: .5rem 0 0; }
+.bar-row { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: center; }
+.bar-row strong { font-weight: 600; }
+.bar { display: flex; height: 2.6rem; color: #fff; font-weight: 600; font-size: .98rem; }
+.bar span { display: flex; align-items: center; padding-inline: .7rem; white-space: nowrap; overflow: hidden; }
+.found { background: var(--water); }
+.missed { background: var(--missed); }
+figure.wide { margin: 1rem 0 0; }
+figure.wide img { width: 100%; height: auto; display: block; background: #fff; }
+figure.wide figcaption { font-size: .92rem; color: var(--quiet); margin-top: .6rem; max-width: 75ch; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; }
+thead th { color: var(--quiet); }
+.num { text-align: right; padding-right: 0; padding-left: 1rem; }
+td.num { white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+ol, ul { margin: 0; padding-left: 1.3rem; display: grid; gap: .7rem; }
+li::marker { color: var(--quiet); font-weight: 600; }
+footer { border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: .95rem; color: var(--quiet); }
+footer .wrap { display: grid; gap: .6rem; }
+
+@media (max-width: 860px) {
+  .opening, .two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .bar-row { grid-template-columns: 1fr; gap: .3rem; }
+  .bar { font-size: .88rem; }
+  figure.wide img { width: 44rem; max-width: none; }
+  th, td { padding-right: .5rem; font-size: .95rem; }
+  .num { padding-left: .5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="wrap opening">
+    <div class="words">
+      <h1>The 2022 Sindh flood from radar, and what the map missed</h1>
+      <p class="lead">This map shows about 12,703 km² of flood water in southern Pakistan in late August 2022. It uses the Sentinel&#8209;1 satellite, whose radar can see through monsoon clouds.</p>
+      <p>I checked the map against Copernicus, the European Union's emergency mapping service. When my map says flood, Copernicus agrees 95% of the time. But my map found only 59% of the flood that Copernicus found.</p>
+      <div class="links">
+        <a class="button" href="https://github.com/Matiz009/sindh-flood-2022-sentinel1">See the code on GitHub</a>
+        <a href="#check">How I checked it</a>
+      </div>
+    </div>
+
+    <figure class="compare" id="compare">
+      <div class="maps">
+        <img src="map-less-strict.webp" width="676" height="907" alt="Flood map with the less strict rule. The flood is larger in the north and along the Indus, and a speckled red patch appears in the eastern desert.">
+        <img class="top" src="map-strict.webp" width="676" height="907" alt="Flood map with the strict rule. One large connected flood runs along the western hills down to Manchar Lake, with more flooding in the north and along the Indus.">
+        <span class="place" style="left:48.5%;top:32.1%">Larkana</span>
+        <span class="place" style="left:57.6%;top:7.6%">Jacobabad</span>
+        <span class="place" style="left:26.8%;top:69.6%">Manchar Lake</span>
+      </div>
+      <input type="range" id="slider" min="0" max="100" value="100" aria-label="Compare the two maps. Left of the line is the strict rule, right of the line is the less strict rule.">
+      <div class="rules">
+        <div><b>12,703 km²</b><span>Strict rule (main result)</span></div>
+        <div><b>16,298 km²</b><span>Less strict rule</span></div>
+      </div>
+      <figcaption>
+        Drag the slider to the left to see the less strict rule.<br>
+        <i class="swatch" style="background:#e31a1c"></i>Flood &nbsp;
+        <i class="swatch" style="background:#41b6e6"></i>Normal summer water &nbsp;
+        <i class="swatch" style="background:#08519c"></i>Permanent water
+      </figcaption>
+    </figure>
+  </div>
+
+  <section class="sheet" id="check">
+    <div class="wrap stack">
+      <h2>How much of the flood did the map find?</h2>
+      <p>Copernicus mapped three areas from SPOT satellite images on 30 August 2022, the same day as my main radar image. The bars show the flood that Copernicus found, split into what my map also found and what it missed.</p>
+
+      <div class="bars">
+        <div class="bar-row"><strong>Larkana</strong><div class="bar"><span class="found" style="width:66%">66% found</span><span class="missed" style="width:34%">34% missed</span></div></div>
+        <div class="bar-row"><strong>Shikarpur</strong><div class="bar"><span class="found" style="width:47%">47% found</span><span class="missed" style="width:53%">53% missed</span></div></div>
+        <div class="bar-row"><strong>Jacobabad</strong><div class="bar"><span class="found" style="width:67%">67% found</span><span class="missed" style="width:33%">33% missed</span></div></div>
+      </div>
+
+      <figure class="wide">
+        <div class="scroll" tabindex="0" role="group" aria-label="Comparison picture. Scroll sideways on small screens."><img src="copernicus-check.webp" width="2000" height="760" loading="lazy" alt="Three maps comparing the flood map with Copernicus in Larkana, Shikarpur and Jacobabad. Orange areas, most common in Shikarpur, are flood that this map missed."></div>
+        <figcaption>Blue is flood in both maps. Orange is flood that my map missed. EMS is the Copernicus Emergency Management Service.</figcaption>
+      </figure>
+
+      <p>Most of the missed flood was not dark enough in the radar image. In a quarter to a third of the missed area, the signal was stronger than in May. This fits water standing under crops, where the plants reflect the radar.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap stack">
+      <h2>Two rules, two answers</h2>
+      <p>The less strict rule finds more real flood, but also marks places that are probably dry, such as a patch of sand in the eastern desert. So the strict map is the main result, and the second number shows how much the answer depends on the rule.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col" class="num">Strict rule</th><th scope="col" class="num">Less strict rule</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Flooded area</th><td class="num">12,703 km²</td><td class="num">16,298 km²</td></tr>
+            <tr><th scope="row">Flooded cropland</th><td class="num">9,453 km²</td><td class="num">11,769 km²</td></tr>
+            <tr><th scope="row">People living in flooded pixels (2020 population)</th><td class="num">3.83 million</td><td class="num">5.47 million</td></tr>
+            <tr><th scope="row">Mapped flood that Copernicus confirms (precision)</th><td class="num">95%</td><td class="num">88%</td></tr>
+            <tr><th scope="row">Copernicus flood that the map finds (recall)</th><td class="num">59%</td><td class="num">69%</td></tr>
+            <tr><th scope="row">Overlap of the two maps (IoU)</th><td class="num">0.57</td><td class="num">0.63</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The overlap is weak. These areas were more than half flooded, so marking everything as flood would already score 0.61.</p>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="wrap two">
+      <div class="stack">
+        <h2>How it works</h2>
+        <ol>
+          <li>Take the usual radar signal of each place from all May 2022 images.</li>
+          <li>Compare every image from 25 August to 6 September 2022 with May, on the same satellite track.</li>
+          <li>Mark a place as flooded if its signal fell by at least 3 dB and is now below −16&nbsp;dB. Calm water looks dark in radar.</li>
+          <li>Take out water that was also there in the same weeks of 2021.</li>
+          <li>Remove permanent water, steep land and very small patches.</li>
+        </ol>
+        <p>The less strict rule needs a fall of only 1&nbsp;dB and a signal below −12&nbsp;dB.</p>
+      </div>
+      <div class="stack">
+        <h2>What it can't tell you</h2>
+        <ul>
+          <li>The study area is a rectangle, not Sindh province, so these are not totals for Sindh.</li>
+          <li>The accuracy was checked only in three heavily flooded areas.</li>
+          <li>Irrigated rice and flood water can look the same.</li>
+          <li>Most places were seen on one day only, 30 August.</li>
+          <li>"People living in flooded pixels" is not the number of people affected.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap stack">
+      <h2>The rain behind this flood</h2>
+      <p>In a related project I measured the rainfall over the same area. July to September 2022 brought about three times the normal rain.</p>
+      <p><a href="https://wapor-sindh-floods-2022.vercel.app/">See the 2022 rainfall map</a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Made by <a href="https://portfoliomatirehman.vercel.app">Mati ul Rehman</a>, Lahore. <a href="https://github.com/Matiz009/sindh-flood-2022-sentinel1/blob/main/results/ems_check_scores.csv">All scores (CSV)</a></p>
+    <p>Contains modified Copernicus Sentinel data (2021, 2022), processed in Google Earth Engine. Flood polygons: © European Union, Copernicus Emergency Management Service, <a href="https://mapping.emergency.copernicus.eu/activations/EMSR629">EMSR629</a>. Also used: JRC Global Surface Water, SRTM, ESA WorldCover 2021 and WorldPop 2020.</p>
+  </div>
+</footer>
+
+<script>
+  const box = document.getElementById('compare');
+  const slider = document.getElementById('slider');
+  const maps = box.querySelector('.maps');
+  const show = (value) => box.style.setProperty('--split', value + '%');
+  slider.addEventListener('input', () => show(slider.value));
+
+  // People can also drag on the map itself.
+  const move = (event) => {
+    const r = maps.getBoundingClientRect();
+    slider.value = Math.min(100, Math.max(0, (event.clientX - r.left) / r.width * 100));
+    show(slider.value);
+  };
+  maps.addEventListener('pointerdown', (event) => { maps.setPointerCapture(event.pointerId); move(event); });
+  maps.addEventListener('pointermove', (event) => { if (maps.hasPointerCapture(event.pointerId)) move(event); });
+  show(slider.value);
+</script>
+</body>
+</html>

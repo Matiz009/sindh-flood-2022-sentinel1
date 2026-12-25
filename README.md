@@ -110,6 +110,7 @@ python score_against_ems.py
 | `sindh_flood_check.js` | Downloads the map at 10 m for the three Copernicus areas |
 | `score_against_ems.py` | Calculates the scores and draws the comparison picture |
 | `results/` | Statistics for both rules, and the scores |
+| `public/` | The project website (one page, no build step) |
 
 ## Data
 
